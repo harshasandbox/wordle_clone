@@ -1,0 +1,11 @@
+# Runtime dependencies: none.
+#
+# This project targets Python 3.10+ and uses only the standard library
+# (tkinter, argparse, json, random, datetime, collections, dataclasses,
+# enum, pathlib, ctypes). Nothing to install to play.
+#
+# Development dependency, needed only to run the test suite:
+#
+#   python -m pip install pytest
+#
+# pytest>=7.0
