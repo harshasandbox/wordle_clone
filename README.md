@@ -18,6 +18,10 @@ UI-agnostic game engine:
 * **Keyboard colouring** with best-state-wins precedence — a green key never downgrades.
 * **Daily puzzle**: everyone gets the same word on the same calendar day, derived
   deterministically from a fixed epoch. Plus a random **practice mode**.
+* **Resume where you left off**: quit mid-game and your board — guesses, colours
+  and keyboard — comes back exactly as you left it.
+* **Endless mode**: once today's puzzle is solved, keep playing unlimited random
+  words with a running round counter, in both the GUI and the CLI.
 * **Hard mode**: every revealed hint becomes mandatory, with specific rejection
   messages such as `3rd letter must be A` or `Guess must contain E`.
 * Invalid guesses are rejected **without consuming a turn** (shake + toast in the GUI).
@@ -199,6 +203,37 @@ python main.py --stats
 
 ---
 
+## Saved games & endless mode
+
+Progress lives in `session.json`, right next to `stats.json`:
+
+* **Windows:** `%APPDATA%\wordle_clone\session.json`
+* **Other:** `$XDG_CONFIG_HOME/wordle_clone/session.json`, else `~/.config/wordle_clone/`
+
+The file stores only *inputs* — the secret word, the raw guesses, the mode and the
+endless round counter. On load, those guesses are **replayed through the engine**, so
+every colour is recomputed from scratch. A hand-edited file therefore cannot fabricate
+a win, and unusable guesses are skipped rather than crashing the app.
+
+Behaviour at startup:
+
+| Saved board | What happens |
+| --- | --- |
+| Unfinished daily from today | Resumed with all tiles and keys restored |
+| Finished daily from today | You are offered endless mode |
+| Daily from an earlier day | Discarded; today's puzzle starts fresh |
+| Unfinished practice / endless | Resumed regardless of the date |
+
+Only genuine daily puzzles feed the streak counters. The debug flags `--practice`,
+`--word` and `--seed` are **never saved**, so experimenting cannot overwrite a real game.
+
+Reaching endless mode:
+
+* **GUI:** *Game → New Word (Endless)*, or the **New word** button on the result dialog.
+* **CLI:** answer `Y` at the `Play a new word in endless mode?` prompt, or type `:new`.
+
+---
+
 ## Running the tests
 
 ```powershell
@@ -225,6 +260,7 @@ wordle_app/
 │   ├── words.py          # list loading, validation, daily/random selection
 │   ├── engine.py         # WordleGame — pure logic, no I/O
 │   ├── stats.py          # persistent stats + share grid
+│   ├── session.py        # saved games, resume, endless mode
 │   ├── cli.py            # terminal UI (ANSI)
 │   └── gui.py            # tkinter UI
 ├── data/
@@ -237,7 +273,8 @@ wordle_app/
 │   ├── conftest.py
 │   ├── test_engine.py
 │   ├── test_words.py
-│   └── test_stats.py
+│   ├── test_stats.py
+│   └── test_session.py
 ├── main.py
 ├── requirements.txt
 ├── .gitignore
