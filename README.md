@@ -286,11 +286,17 @@ wordle_app/
 
 ## Screenshots
 
-_Placeholder — add images here._
+### tkinter GUI
 
-| GUI | Terminal |
-| --- | --- |
-| `docs/screenshot-gui.png` | `docs/screenshot-cli.png` |
+Dark board, on-screen keyboard coloured by `keyboard_states`, staggered tile reveal.
+
+![Wordle clone running in the tkinter GUI](docs/screenshot-gui.png)
+
+### Terminal UI
+
+ANSI-coloured 6×5 board with a QWERTY keyboard underneath; works in Windows PowerShell.
+
+![Wordle clone running in the terminal with ANSI colours](docs/screenshot-cli.png)
 
 ---
 
